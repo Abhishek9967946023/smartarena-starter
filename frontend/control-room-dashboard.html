@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArenaOS — AI Stadium Intelligence &amp; Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #060b13;
+      --bg-surface: rgba(16, 29, 48, 0.7);
+      --bg-surface-solid: #0d1726;
+      --border-color: rgba(42, 62, 92, 0.5);
+      --border-color-soft: rgba(42, 62, 92, 0.25);
+      --text-primary: #eef2f8;
+      --text-muted: #8596b0;
+      --text-cyan: #00f0ff;
+      --glow-cyan: 0 0 12px rgba(0, 240, 255, 0.3);
+
+      --color-green: #10b981;
+      --color-green-dim: rgba(16, 185, 129, 0.15);
+      --color-warn: #f59e0b;
+      --color-warn-dim: rgba(245, 158, 11, 0.15);
+      --color-danger: #ef4444;
+      --color-danger-dim: rgba(239, 68, 68, 0.15);
+
+      --radius: 12px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(0, 240, 255, 0.05) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.03) 0px, transparent 50%);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Header and System Navigation */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      margin-bottom: 24px;
+      gap: 16px;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--text-cyan), #0072ff);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: var(--glow-cyan);
+      animation: rotateGlow 6s linear infinite;
+    }
+
+    @keyframes rotateGlow {
+
+      0%,
+      100% {
+        filter: hue-rotate(0deg);
+      }
+
+      50% {
+        filter: hue-rotate(45deg);
+      }
+    }
+
+    .brand-logo::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      background: var(--bg-base);
+      border-radius: 4px;
+    }
+
+    .brand-info .title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #fff, var(--text-cyan));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-info .subtitle {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 4px;
+      border: 1px solid var(--border-color-soft);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--text-cyan);
+      background: rgba(0, 240, 255, 0.1);
+      box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+    }
+
+    .system-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--color-green-dim);
+      color: var(--color-green);
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-indicator.simulating {
+      background: var(--color-warn-dim);
+      color: var(--color-warn);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      animation: glowPulse 2s infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      from {
+        box-shadow: 0 0 4px rgba(245, 158, 11, 0.1);
+      }
+
+      to {
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+      }
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .clock {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    /* General Grid Layout */
+    .view-container {
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panel Elements styling */
+    .card-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color-soft);
+      padding-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title span {
+      color: var(--text-cyan);
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Digital Twin SVG Bowl */
+    .bowl-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* SVG Wedge Styling */
+    path.stadium-wedge {
+      transition: var(--transition);
+    }
+
+    path.stadium-wedge:hover {
+      filter: brightness(1.2) drop-shadow(0 0 6px rgba(0, 240, 255, 0.3));
+      stroke: var(--text-cyan) !important;
+    }
+
+    path.stadium-wedge.selected {
+      stroke: var(--text-cyan) !important;
+      stroke-width: 3.5px !important;
+      filter: brightness(1.3) drop-shadow(0 0 10px rgba(0, 240, 255, 0.5));
+    }
+
+    /* Decision Engine Recommendations Panel */
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rec-card {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 8px;
+      border: 1px solid var(--border-color-soft);
+      padding: 14px 16px;
+      position: relative;
+      border-left: 4px solid var(--text-cyan);
+      transition: var(--transition);
+    }
+
+    .rec-card.high {
+      border-left-color: var(--color-warn);
+    }
+
+    .rec-card.critical {
+      border-left-color: var(--color-danger);
+      animation: dangerPulse 2s infinite alternate;
+    }
+
+    @keyframes dangerPulse {
+      from {
+        border-left-color: var(--color-danger);
+      }
+
+      to {
+        border-left-color: #ff8888;
+      }
+    }
+
+    .rec-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .rec-agent {
+      color: var(--text-cyan);
+      font-weight: 600;
+    }
+
+    .rec-sev {
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .rec-sev.critical {
+      color: var(--color-danger);
+    }
+
+    .rec-sev.high {
+      color: var(--color-warn);
+    }
+
+    .rec-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .rec-body {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .rec-sop-box {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-bottom: 12px;
+      border: 1px dashed var(--border-color-soft);
+    }
+
+    .rec-sop-box strong {
+      color: var(--text-cyan);
+    }
+
+    .rec-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      flex: 1;
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--text-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-action:hover {
+      background: var(--text-cyan);
+      color: var(--bg-base);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .btn-dismiss {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color-soft);
+      padding: 8px 12px;
+      font-size: 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-dismiss:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Knowledge Graph / Inspector styling */
+    .inspect-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .inspect-card {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color-soft);
+    }
+
+    .inspect-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .inspect-value {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .graph-chain {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+      background: rgba(0, 240, 255, 0.03);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.1);
+    }
+
+    .graph-node {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      background: rgba(16, 29, 48, 0.9);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .graph-arrow {
+      color: var(--text-cyan);
+      font-size: 12px;
+    }
+
+    /* Queues & Gates Grid list */
+    .gate-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gate-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 45px 70px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .gate-lbl {
+      font-weight: 600;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .gate-progress-track {
+      height: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+      border: 1px solid var(--border-color-soft);
+      overflow: hidden;
+    }
+
+    .gate-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: var(--transition);
+    }
+
+    .gate-pct {
+      font-family: 'Space Mono', monospace;
+      text-align: right;
+    }
+
+    .gate-status-badge {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    .gate-status-badge.ok {
+      background: var(--color-green-dim);
+      color: var(--color-green);
+    }
+
+    .gate-status-badge.caution {
+      background: var(--color-warn-dim);
+      color: var(--color-warn);
+    }
+
+    .gate-status-badge.risk {
+      background: var(--color-danger-dim);
+      color: var(--color-danger);
+    }
+
+    /* Match Ops card */
+    .match-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color-soft);
+    }
+
+    .match-desc .match-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .match-desc .match-venue {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .match-scores {
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-cyan);
+      letter-spacing: 0.05em;
+    }
+
+    .match-time-badge {
+      background: var(--color-danger-dim);
+      color: var(--color-danger);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Incidents logs */
+    .log-feed {
+      display: flex;
+      flex-direction: column;
+      max-height: 200px;
+      overflow-y: auto;
+      gap: 8px;
+    }
+
+    .log-row {
+      display: flex;
+      font-size: 12px;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border-color-soft);
+      align-items: center;
+    }
+
+    .log-time {
+      font-family: 'Space Mono', monospace;
+      color: var(--text-muted);
+    }
+
+    .log-badge {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .log-badge.high {
+      background: var(--color-danger);
+      box-shadow: 0 0 6px var(--color-danger);
+    }
+
+    .log-badge.mid {
+      background: var(--color-warn);
+    }
+
+    .log-badge.low {
+      background: #0072ff;
+    }
+
+    .log-desc {
+      flex: 1;
+    }
+
+    .log-loc {
+      font-family: 'Space Mono', monospace;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    /* Simulation tab layout */
+    .sim-scenarios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .scenario-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .scenario-card:hover {
+      background: rgba(0, 240, 255, 0.02);
+      border-color: var(--text-cyan);
+    }
+
+    .scenario-card.active {
+      background: rgba(0, 240, 255, 0.05);
+      border-color: var(--text-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .scenario-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-cyan);
+      margin-bottom: 6px;
+    }
+
+    .scenario-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .sim-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .sim-metric-card {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 14px;
+      border: 1px solid var(--border-color-soft);
+      text-align: center;
+    }
+
+    .sim-metric-val {
+      font-family: 'Space Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .sim-metric-val.alert {
+      color: var(--color-danger);
+    }
+
+    .sim-metric-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .progress-container {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 6px;
+      height: 14px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border-color-soft);
+    }
+
+    .progress-fill-active {
+      background: linear-gradient(90deg, #0072ff, var(--text-cyan));
+      height: 100%;
+      transition: var(--transition);
+    }
+
+    .progress-txt {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Agents grid layout */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .agent-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .agent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .agent-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .agent-badge {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color-green);
+      box-shadow: 0 0 6px var(--color-green);
+    }
+
+    .agent-badge.idling {
+      background: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .agent-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .agent-status-label {
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    .agent-focus {
+      font-size: 11px;
+      color: var(--text-muted);
+      border-left: 2px solid var(--text-cyan);
+      padding-left: 8px;
+    }
+
+    .agent-terminal {
+      background: #040810;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      height: 120px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .terminal-line {
+      color: #00ff66;
+      line-height: 1.3;
+    }
+
+    /* Knowledge graph full view */
+    .kg-visual-board {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 0;
+    }
+
+    .kg-row-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .kg-node-box {
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 18px;
+      text-align: center;
+      min-width: 140px;
+      transition: var(--transition);
+    }
+
+    .kg-node-box.highlight {
+      border-color: var(--text-cyan);
+      box-shadow: var(--glow-cyan);
+      background: rgba(0, 240, 255, 0.04);
+    }
+
+    .kg-node-type {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .kg-node-name {
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Reports styling */
+    .analytics-header-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .btn-report {
+      background: linear-gradient(135deg, #0072ff, #00f0ff);
+      color: #060b13;
+      border: none;
+      padding: 14px 28px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-report:hover {
+      box-shadow: var(--glow-cyan);
+      transform: translateY(-1px);
+    }
+
+    .report-output {
+      background: #040810;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .report-output h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 22px;
+      color: var(--text-cyan);
+      margin-top: 0;
+    }
+
+    .report-output h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-color-soft);
+      padding-bottom: 6px;
+    }
+
+    .report-output ul {
+      padding-left: 20px;
+    }
+
+    .report-output code {
+      font-family: 'Space Mono', monospace;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    /* Utilities */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(16, 29, 48, 0.95);
+      border: 1px solid var(--text-cyan);
+      color: var(--text-primary);
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: var(--glow-cyan);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .text-cyan {
+      color: var(--text-cyan);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- Header Banner & Navigation tabs -->
+    <div class="header">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div class="brand-info">
+          <div class="title">ARENAOS</div>
+          <div class="subtitle">AI Stadium Operating System</div>
+        </div>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchView('live')">🛰️ Digital Twin</button>
+        <button class="tab-btn" onclick="switchView('simulation')">📊 Simulation Center</button>
+        <button class="tab-btn" onclick="switchView('agents')">🤖 AI Agents</button>
+        <button class="tab-btn" onclick="switchView('graph')">🕸️ Knowledge Graph</button>
+        <button class="tab-btn" onclick="switchView('reports')">📈 Match Reports</button>
+      </div>
+
+      <div class="system-meta">
+        <div id="statusIndicator" class="status-indicator">
+          <span class="status-dot"></span>
+          <span id="statusTxt">Live Feed</span>
+        </div>
+        <div class="clock" id="clock">--:--:--</div>
+        <span id="connBadge"
+          style="font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);border:1px solid var(--border-color);padding:3px 9px;border-radius:20px;">connecting…</span>
+      </div>
+    </div>
+
+    <!-- VIEW 1: LIVE DIGITAL TWIN & REAL-TIME OPS -->
+    <div id="viewLive" class="view-container active">
+      <div class="grid-layout">
+        <!-- Left Column: SVG Stadium Bowl & Knowledge Graph dependencies -->
+        <div>
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Stadium Bowl <span>Digital Twin</span> Overview</div>
+              <div class="panel-subtitle" id="bowlUpdated">Updated --</div>
+            </div>
+
+            <div class="bowl-wrapper">
+              <svg id="bowl" width="360" height="360" viewBox="0 0 380 380"></svg>
+              <div class="legend-bar">
+                <div class="legend-item"><span class="legend-color" style="background:var(--color-green)"></span>Normal
+                  (&lt;60%)</div>
+                <div class="legend-item"><span class="legend-color" style="background:var(--color-warn)"></span>Caution
+                  (60–85%)</div>
+                <div class="legend-item"><span class="legend-color" style="background:var(--color-danger)"></span>Risk
+                  (&gt;85%)</div>
+                <div class="legend-item"><span class="legend-color" style="background:var(--text-cyan)"></span>● Camera
+                  Feed Live</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Active Stand <span>Knowledge Graph Mapping</span></div>
+              <div class="panel-subtitle">Correlated relationships across entities</div>
+            </div>
+
+            <div id="inspectorDetails">
+              <p style="font-size:12px; color:var(--text-muted); text-align:center; padding:10px;">
+                Select a Stand Wedge on the stadium bowl above to inspect its real-time Knowledge Graph bindings.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Decision Engine & Gates and Matches -->
+        <div>
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Decision Engine <span>Recommendations</span></div>
+              <div class="panel-subtitle" id="recCount">0 pending</div>
+            </div>
+            <div class="rec-list" id="recommendationsList">
+              <p style="font-size:12px; color:var(--text-muted); text-align:center; padding:16px;">
+                No operational recommendations currently needed. AI monitoring stable.
+              </p>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Gates &amp; Ingress Wait Forecast</div>
+              <div class="panel-subtitle">Ticks every 2s</div>
+            </div>
+            <div class="gate-grid" id="gatesList">
+              <!-- Rendered by snapshot -->
+            </div>
+            <div id="routingStatusBox" style="margin-top: 14px; padding: 10px 12px; background: rgba(0, 240, 255, 0.04); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px; display: none; align-items: center; gap: 8px; font-size: 11px;">
+              <span style="color: var(--text-cyan); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">🔀 Active Strategy:</span>
+              <span id="currentRoutingStrategy" style="color: var(--text-primary);">Standard Routing (Balanced)</span>
+            </div>
+
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Match &amp; Venue Context</div>
+              <div class="panel-subtitle">Pitch 1 Feed</div>
+            </div>
+            <div id="matchDetails">
+              <!-- Rendered by snapshot -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Incident Log Consolidation -->
+      <div class="card-panel">
+        <div class="panel-header">
+          <div class="panel-title">Incident &amp; SOP Execution Log</div>
+          <div class="panel-subtitle">ArenaOS Audit Log</div>
+        </div>
+        <div class="log-feed" id="incidentsList">
+          <!-- Rendered by snapshot -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: SIMULATION CENTER -->
+    <div id="viewSimulation" class="view-container">
+      <div class="card-panel">
+        <div class="panel-header">
+          <div class="panel-title">Scenario <span>Simulation Sandbox</span></div>
+          <div class="panel-subtitle">Pre-run and test emergency protocols</div>
+        </div>
+
+        <div class="sim-scenarios">
+          <div class="scenario-card" id="sim_early" onclick="setSimScenario('early_arrival')">
+            <div>
+              <div class="scenario-title">50k Spectators Early Arrival</div>
+              <div class="scenario-desc">Simulates ingress surges 30 minutes early. Gate queues will peak, triggering
+                redirect protocols.</div>
+            </div>
+            <button class="btn-action">Load Profile</button>
+          </div>
+          <div class="scenario-card" id="sim_weather" onclick="setSimScenario('severe_weather')">
+            <div>
+              <div class="scenario-title">Severe Weather Warning</div>
+              <div class="scenario-desc">Simulates a sudden lightning storm. Operates covered stand redirect protocols
+                and emergency weather announcements.</div>
+            </div>
+            <button class="btn-action">Load Profile</button>
+          </div>
+          <div class="scenario-card" id="sim_power" onclick="setSimScenario('power_outage')">
+            <div>
+              <div class="scenario-title">Sector C Power Failure</div>
+              <div class="scenario-desc">Simulates localized blackout. Verifies backup generator triggers, emergency
+                exit lights, and medical deployment.</div>
+            </div>
+            <button class="btn-action">Load Profile</button>
+          </div>
+        </div>
+
+        <div id="simulationControlPanel"
+          style="display: none; border-top: 1px solid var(--border-color); padding-top: 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <div>
+              <h3 id="simActiveTitle" style="margin: 0 0 4px; color: var(--text-cyan);">Early Arrival</h3>
+              <p id="simActiveDesc" style="margin: 0; font-size: 12px; color: var(--text-muted);">Running scenario
+                algorithm...</p>
+            </div>
+            <button class="btn-dismiss"
+              style="border-color: var(--color-danger); color: var(--color-danger); padding: 10px 20px;"
+              onclick="setSimScenario('normal')">Stop Simulation</button>
+          </div>
+
+          <div class="progress-container">
+            <div class="progress-fill-active" id="simProgressBar" style="width: 0%"></div>
+            <div class="progress-txt" id="simProgressTxt">0%</div>
+          </div>
+
+          <div class="sim-metrics-grid">
+            <div class="sim-metric-card">
+              <div class="sim-metric-val alert" id="simPeakQueue">95%</div>
+              <div class="sim-metric-lbl">Projected Gate Peak Load</div>
+            </div>
+            <div class="sim-metric-card">
+              <div class="sim-metric-val" id="simClearTime">32 min</div>
+              <div class="sim-metric-lbl">Est. Evac Duration</div>
+            </div>
+            <div class="sim-metric-card">
+              <div class="sim-metric-val text-cyan" id="simSopAlerts">2 SOPs</div>
+              <div class="sim-metric-lbl">Triggered Decision SOPs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: OPERATIONAL AI AGENTS -->
+    <div id="viewAgents" class="view-container">
+      <div class="card-panel">
+        <div class="panel-header">
+          <div class="panel-title">Specialized <span>Autonomous AI Agents</span></div>
+          <div class="panel-subtitle">Continuous background inference logs</div>
+        </div>
+        <div class="agents-grid" id="agentsGrid">
+          <!-- Rendered by snapshot -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: DECISION ENGINE & KNOWLEDGE GRAPH VISUALIZER -->
+    <div id="viewGraph" class="view-container">
+      <div class="card-panel">
+        <div class="panel-header">
+          <div class="panel-title">ArenaOS <span>Logical Knowledge Graph</span></div>
+          <div class="panel-subtitle">Entity relation mapping &amp; decision logic flows</div>
+        </div>
+
+        <div style="margin-bottom: 20px; text-align: center;">
+          <label for="graphZoneSelect" style="font-size: 13px; color: var(--text-muted); margin-right: 8px;">Select
+            Focus Zone:</label>
+          <select id="graphZoneSelect" onchange="updateGraphVisual(this.value)"
+            style="background: var(--bg-base); border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 12px; border-radius: 4px; font-family: 'Space Mono', monospace;">
+            <option value="A3">A3 (LIVE Camera Block)</option>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+            <option value="A4">A4</option>
+            <option value="B1">B1</option>
+            <option value="B2">B2</option>
+            <option value="B3">B3</option>
+            <option value="B4">B4</option>
+            <option value="C1">C1</option>
+            <option value="C2">C2</option>
+            <option value="C3">C3</option>
+            <option value="C4">C4</option>
+          </select>
+        </div>
+
+        <div class="kg-visual-board">
+          <div class="kg-row-nodes">
+            <div class="kg-node-box highlight" id="node_cam">
+              <div class="kg-node-type">Camera Feed</div>
+              <div class="kg-node-name" id="node_cam_val">CAM-103 (LIVE)</div>
+            </div>
+            <span class="graph-arrow">➔</span>
+            <div class="kg-node-box highlight" id="node_stand">
+              <div class="kg-node-type">Stadium block</div>
+              <div class="kg-node-name" id="node_stand_val">North Stand A3</div>
+            </div>
+          </div>
+
+          <div style="font-size: 20px; color: var(--border-color);">⬇</div>
+
+          <div class="kg-row-nodes">
+            <div class="kg-node-box highlight" id="node_exit">
+              <div class="kg-node-type">Egress Turnstile</div>
+              <div class="kg-node-name" id="node_exit_val">Exit Gate Beta</div>
+            </div>
+            <span class="graph-arrow">➔</span>
+            <div class="kg-node-box highlight" id="node_food">
+              <div class="kg-node-type">Concourse Food Court</div>
+              <div class="kg-node-name" id="node_food_val">Food Court 2</div>
+            </div>
+          </div>
+
+          <div style="font-size: 20px; color: var(--border-color);">⬇</div>
+
+          <div class="kg-row-nodes">
+            <div class="kg-node-box highlight" id="node_parking">
+              <div class="kg-node-type">Parking Zone</div>
+              <div class="kg-node-name" id="node_parking_val">Parking Zone B</div>
+            </div>
+            <span class="graph-arrow">➔</span>
+            <div class="kg-node-box highlight" id="node_security">
+              <div class="kg-node-type">Assigned Resource</div>
+              <div class="kg-node-name" id="node_security_val">Security Team 2</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: MATCH DAY REPORTS & ANALYTICS -->
+    <div id="viewReports" class="view-container">
+      <div class="card-panel">
+        <div class="panel-header">
+          <div class="panel-title">Post-Match <span>Intelligence Reports</span></div>
+          <div class="panel-subtitle">Generated automatically by Broadcast Agent</div>
+        </div>
+
+        <div class="analytics-header-row">
+          <div class="sim-metric-card">
+            <div class="sim-metric-val" style="color: var(--color-green);">98.4%</div>
+            <div class="sim-metric-lbl">Safety Index SLA</div>
+          </div>
+          <div class="sim-metric-card">
+            <div class="sim-metric-val">3.8 min</div>
+            <div class="sim-metric-lbl">Avg Response Time</div>
+          </div>
+          <div class="sim-metric-card">
+            <div class="sim-metric-val text-cyan">2.2s</div>
+            <div class="sim-metric-lbl">Decision Latency</div>
+          </div>
+        </div>
+
+        <div class="card-panel" style="background: rgba(4, 8, 16, 0.4); border: 1px solid var(--border-color-soft); margin: 24px 0;">
+          <div class="panel-header" style="border: none; margin-bottom: 8px; padding-bottom: 0;">
+            <div class="panel-title" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">🛰️ Occupancy Telemetry Timeline (SQLite Session Logs)</div>
+          </div>
+          <div id="historyChartContainer" style="display: flex; align-items: flex-end; justify-content: space-between; height: 100px; padding: 10px 0; border-bottom: 1px solid var(--border-color-soft); gap: 3px;">
+            <p style="font-size: 11px; color: var(--text-muted); width: 100%; text-align: center; margin: auto;">Collecting initial database records...</p>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 6px; font-family: 'Space Mono', monospace;">
+            <span>🕒 Past Ticks (SQLite)</span>
+            <span>Live Now 🕒</span>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 24px;">
+          <button class="btn-report" onclick="requestReport()">📋 Request Broadcast Agent Report Summary</button>
+        </div>
+
+        <div class="report-output" id="reportOutputBox" style="display: none;">
+          <!-- Compiled Report -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOAST ACTION NOTIFICATION -->
+  <div class="toast" id="toastBox">
+    <span style="font-size: 16px;">✓</span>
+    <span id="toastMsg">SOP executed successfully</span>
+  </div>
+
+  <script>
+    let socket = null;
+    let currentTab = 'live';
+    let selectedZone = 'A3';
+    let latestSnapshot = null;
+
+    // Dynamic clock
+    function tickClock() {
+      document.getElementById('clock').textContent = new Date().toTimeString().slice(0, 8);
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Tab views toggle
+    function switchView(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.view-container').forEach(c => c.classList.remove('active'));
+
+      // Highlight button
+      let indexMap = { live: 0, simulation: 1, agents: 2, graph: 3, reports: 4 };
+      document.querySelectorAll('.tab-btn')[indexMap[tabId]].classList.add('active');
+
+      // Show container
+      let containerMap = {
+        live: 'viewLive',
+        simulation: 'viewSimulation',
+        agents: 'viewAgents',
+        graph: 'viewGraph',
+        reports: 'viewReports'
+      };
+      document.getElementById(containerMap[tabId]).classList.add('active');
+
+      // Sync active state displays
+      if (tabId === 'graph') {
+        document.getElementById('graphZoneSelect').value = selectedZone;
+        updateGraphVisual(selectedZone);
+      } else if (tabId === 'reports') {
+        updateHistoryChart();
+      }
+    }
+
+    function updateHistoryChart() {
+      fetch('/api/history')
+        .then(res => res.json())
+        .then(data => {
+          let container = document.getElementById('historyChartContainer');
+          if (data.length === 0) {
+            container.innerHTML = `<p style="font-size:11px; color:var(--text-muted); width:100%; text-align:center; margin:auto;">No history recorded yet. DB active.</p>`;
+            return;
+          }
+          container.innerHTML = data.map(item => {
+            let heightVal = Math.max(8, Math.round(item.occupancy * 100)); // minimum height of 8% for visibility
+            let color = 'var(--text-cyan)';
+            if (item.occupancy > 0.85) color = 'var(--color-danger)';
+            else if (item.occupancy > 0.60) color = 'var(--color-warn)';
+            
+            return `
+              <div style="flex: 1; height: ${heightVal}%; background: ${color}; border-radius: 2px 2px 0 0; position: relative; opacity: 0.85; transition: all 0.3s;" 
+                   title="Occupancy: ${Math.round(item.occupancy * 100)}% at ${item.time}" 
+                   onmouseover="this.style.opacity='1'; this.style.filter='brightness(1.2)';" 
+                   onmouseout="this.style.opacity='0.85'; this.style.filter='none';">
+              </div>
+            `;
+          }).join('');
+        })
+        .catch(err => {
+          console.error("Error fetching history:", err);
+        });
+    }
+
+    // Toast notifier
+    function showToast(msg) {
+      let toast = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    // Handle local zone clicking on Digital Twin SVG
+    function selectZone(zoneId) {
+      selectedZone = zoneId;
+      renderInspector(zoneId);
+
+      // Highlight wedge
+      document.querySelectorAll('.stadium-wedge').forEach(w => w.classList.remove('selected'));
+      let selectedWedge = document.getElementById(`wedge-${zoneId}`);
+      if (selectedWedge) selectedWedge.classList.add('selected');
+
+      showToast(`Inspecting node: ${zoneId}`);
+    }
+
+    // SVG Bowl Rendering
+    const svg = document.getElementById('bowl');
+    const cx = 190, cy = 190, rOuter = 170, rInner = 90, gap = 0.035;
+
+    function polar(r, ang) {
+      return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+    }
+
+    function wedge(startAng, endAng, rI, rO, fill, opacity, attrs = "") {
+      const [x1, y1] = polar(rO, startAng), [x2, y2] = polar(rO, endAng);
+      const [x3, y3] = polar(rI, endAng), [x4, y4] = polar(rI, startAng);
+      const large = (endAng - startAng) > Math.PI ? 1 : 0;
+      return `<path d="M ${x1} ${y1} A ${rO} ${rO} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${rI} ${rI} 0 ${large} 0 ${x4} ${y4} Z" fill="${fill}" opacity="${opacity}" stroke="#060b13" stroke-width="2" class="stadium-wedge" ${attrs}/>`;
+    }
+
+    function renderBowl(zones) {
+      const n = zones.length;
+      const seg = (2 * Math.PI / n) - gap;
+      let html = '';
+
+      zones.forEach((s, i) => {
+        const start = -Math.PI / 2 + i * (2 * Math.PI / n);
+        const end = start + seg;
+        const rMid = rInner + (rOuter - rInner) * Math.min(1, s.density);
+
+        const attrs = `id="wedge-${s.zone}" onclick="selectZone('${s.zone}')" style="cursor:pointer;"`;
+
+        // Outer track
+        html += wedge(start, end, rInner, rOuter, '#111d30', 1, attrs);
+        // Density fill
+        const color = s.density > 0.85 ? '#ef4444' : (s.density > 0.6 ? '#f59e0b' : '#10b981');
+        html += wedge(start, end, rInner, rMid, color, 0.9, attrs);
+
+        // Node text label
+        const [lx, ly] = polar(rOuter + 16, (start + end) / 2);
+        const isLive = s.source === 'live-camera';
+        const label = isLive ? s.zone + ' ●' : s.zone;
+        const colorTxt = isLive ? '#00f0ff' : '#8596b0';
+        const fontWt = isLive ? 'bold' : 'normal';
+
+        html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-family="Space Mono, monospace" font-size="10" font-weight="${fontWt}" fill="${colorTxt}" style="cursor:pointer;" onclick="selectZone('${s.zone}')">${label}</text>`;
+      });
+
+      const overall = Math.round(100 * zones.reduce((a, s) => a + s.density, 0) / n);
+      html += `<circle cx="${cx}" cy="${cy}" r="${rInner - 6}" fill="#0d1726" stroke="rgba(0, 240, 255, 0.2)" stroke-width="1.5"/>`;
+      html += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-family="Space Mono, monospace" font-size="28" font-weight="700" fill="#eef2f8">${overall}%</text>`;
+      html += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" letter-spacing="1.5" fill="#8596b0" font-weight="600">ARENA LOAD</text>`;
+
+      svg.innerHTML = html;
+
+      // Preserve selection class highlights
+      let selectedWedge = document.getElementById(`wedge-${selectedZone}`);
+      if (selectedWedge) selectedWedge.classList.add('selected');
+    }
+
+    // Render Knowledge Graph Inspector
+    function renderInspector(zoneId) {
+      if (!latestSnapshot || !latestSnapshot.knowledge_graph) return;
+      let graph = latestSnapshot.knowledge_graph[zoneId];
+      if (!graph) return;
+
+      let targetZoneObj = latestSnapshot.zones.find(z => z.zone === zoneId);
+      let densityVal = targetZoneObj ? Math.round(targetZoneObj.density * 100) : 0;
+
+      document.getElementById('inspectorDetails').innerHTML = `
+      <div class="graph-chain">
+        <span class="graph-node">${zoneId} Stand</span>
+        <span class="graph-arrow">➔</span>
+        <span class="graph-node">${graph.camera}</span>
+        <span class="graph-arrow">➔</span>
+        <span class="graph-node">${graph.exit}</span>
+        <span class="graph-arrow">➔</span>
+        <span class="graph-node">${graph.food}</span>
+        <span class="graph-arrow">➔</span>
+        <span class="graph-node">${graph.parking}</span>
+        <span class="graph-arrow">➔</span>
+        <span class="graph-node">${graph.security}</span>
+      </div>
+      
+      <div class="inspect-grid">
+        <div class="inspect-card">
+          <div class="inspect-label">Density Occupancy</div>
+          <div class="inspect-value">${densityVal}% Capacity</div>
+        </div>
+        <div class="inspect-card">
+          <div class="inspect-label">Detection Feed</div>
+          <div class="inspect-value">${graph.camera}</div>
+        </div>
+        <div class="inspect-card">
+          <div class="inspect-label">Associated Gate</div>
+          <div class="inspect-value">${graph.exit}</div>
+        </div>
+        <div class="inspect-card">
+          <div class="inspect-label">Security Protocol</div>
+          <div class="inspect-value">${graph.security}</div>
+        </div>
+      </div>
+    `;
+    }
+
+    // Render Recommendations Cards
+    function renderRecommendations(recs) {
+      let container = document.getElementById('recommendationsList');
+      document.getElementById('recCount').textContent = `${recs.length} pending`;
+
+      if (recs.length === 0) {
+        container.innerHTML = `
+        <p style="font-size:12px; color:var(--text-muted); text-align:center; padding:16px;">
+          No operational recommendations currently needed. AI monitoring stable.
+        </p>
+      `;
+        return;
+      }
+
+      container.innerHTML = recs.map(r => `
+      <div class="rec-card ${r.severity}">
+        <div class="rec-header">
+          <span class="rec-agent">🤖 ${r.agent}</span>
+          <span class="rec-sev ${r.severity}">${r.severity}</span>
+        </div>
+        <div class="rec-title">${r.title}</div>
+        <div class="rec-body">${r.text}</div>
+        <div class="rec-sop-box">
+          <strong>SOP Guidance:</strong> ${r.sop}
+        </div>
+        <div class="rec-actions">
+          <button class="btn-action" onclick="sendAction('execute_recommendation', {id: '${r.id}'})">${r.action_label}</button>
+          <button class="btn-dismiss" onclick="sendAction('dismiss_recommendation', {id: '${r.id}'})">Dismiss</button>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    // Render Ingress Gates wait timers
+    function renderGates(gates) {
+      let container = document.getElementById('gatesList');
+      container.innerHTML = gates.map(g => {
+        let waitMinutes = g.wait_time !== undefined ? g.wait_time : Math.round(g.pct * 0.4);
+        let alertTimeline = "";
+        let statusClass = "ok";
+
+        if (g.pct > 85) {
+          statusClass = "risk";
+          alertTimeline = `<span style="color:var(--color-danger); font-size:10px; display:block; margin-top:2px;">⚠️ Capacity Breach in ${15 - Math.round(g.pct * 0.05)}m</span>`;
+        } else if (g.pct > 60) {
+          statusClass = "caution";
+          alertTimeline = `<span style="color:var(--color-warn); font-size:10px; display:block; margin-top:2px;">Steady Ingress</span>`;
+        } else {
+          alertTimeline = `<span style="color:var(--text-muted); font-size:10px; display:block; margin-top:2px;">Low Wait Times</span>`;
+        }
+
+        let fillColors = { ok: 'var(--color-green)', caution: 'var(--color-warn)', risk: 'var(--color-danger)' };
+
+        return `
+        <div class="gate-row">
+          <div>
+            <div class="gate-lbl">${g.name}</div>
+            ${alertTimeline}
+          </div>
+          <div class="gate-progress-track">
+            <div class="gate-progress-fill" style="width: ${g.pct}%; background: ${fillColors[statusClass]}"></div>
+          </div>
+          <div class="gate-pct">${g.pct}%</div>
+          <div class="gate-status-badge ${statusClass}">${waitMinutes} min wait</div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    // Render Live Match Status Panel
+    function renderMatch(match, weather) {
+      let container = document.getElementById('matchDetails');
+      let clockText = match.status === 'live' ? `${match.clock}'` : 'Finished';
+
+      container.innerHTML = `
+      <div class="match-card">
+        <div class="match-desc">
+          <div class="match-name">${match.title}</div>
+          <div class="match-venue">🏆 ${match.venue} • Attendance: ${match.attendance.toLocaleString()}</div>
+          <div style="font-size:11px; margin-top:4px; color:var(--text-muted);">
+            🌤️ Weather: ${weather.condition} (${weather.temp}°C)
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          <div class="match-scores">${match.score ? match.score[0] + ' - ' + match.score[1] : 'v'}</div>
+          <div class="match-time-badge">${clockText}</div>
+        </div>
+      </div>
+    `;
+    }
+
+    // Render Auditor Incident list
+    function renderIncidents(incidents) {
+      let container = document.getElementById('incidentsList');
+      container.innerHTML = incidents.map(i => `
+      <div class="log-row">
+        <div class="log-time">${i.time}</div>
+        <div class="log-badge ${i.sev}"></div>
+        <div class="log-desc">${i.text}</div>
+        <div class="log-loc">${i.loc}</div>
+        <div class="gate-status-badge ok" style="background: rgba(0, 240, 255, 0.05); color: var(--text-cyan); border: 1px solid rgba(0,240,255,0.2);">${i.action}</div>
+      </div>
+    `).join('');
+    }
+
+    // Render Simulation metrics card parameters
+    function renderSimulationPanel(snap) {
+      let indicator = document.getElementById('statusIndicator');
+      let textNode = document.getElementById('statusTxt');
+      let panel = document.getElementById('simulationControlPanel');
+
+      // Toggle active scenarios highlighting
+      document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('active'));
+
+      if (snap.active_simulation) {
+        indicator.className = "status-indicator simulating";
+        textNode.textContent = `Simulation: ${snap.active_simulation.replace('_', ' ')}`;
+
+        panel.style.display = 'block';
+        let activeCard = document.getElementById(`sim_${snap.active_simulation.split('_')[0]}`);
+        if (activeCard) activeCard.classList.add('active');
+
+        document.getElementById('simActiveTitle').textContent = `Running Scenario: ${snap.active_simulation.replace('_', ' ').toUpperCase()}`;
+        document.getElementById('simActiveDesc').textContent = `Inference progression model running projections at ${snap.sim_progress}% bandwidth.`;
+
+        document.getElementById('simProgressBar').style.width = `${snap.sim_progress}%`;
+        document.getElementById('simProgressTxt').textContent = `${snap.sim_progress}%`;
+
+        // Update projected outputs
+        if (snap.active_simulation === 'early_arrival') {
+          document.getElementById('simPeakQueue').textContent = '95%';
+          document.getElementById('simClearTime').textContent = '42 mins';
+          document.getElementById('simSopAlerts').textContent = '1 Active SOP';
+        } else if (snap.active_simulation === 'severe_weather') {
+          document.getElementById('simPeakQueue').textContent = '20%';
+          document.getElementById('simClearTime').textContent = '18 mins';
+          document.getElementById('simSopAlerts').textContent = '1 Emergency SOP';
+        } else if (snap.active_simulation === 'power_outage') {
+          document.getElementById('simPeakQueue').textContent = '80%';
+          document.getElementById('simClearTime').textContent = '52 mins';
+          document.getElementById('simSopAlerts').textContent = '2 Evac SOPs';
+        }
+      } else {
+        indicator.className = "status-indicator";
+        textNode.textContent = "Live Monitoring";
+        panel.style.display = 'none';
+      }
+    }
+
+    // Render Agents list and their scrolling thought log terminals
+    function renderAgents(agents) {
+      let container = document.getElementById('agentsGrid');
+      container.innerHTML = agents.map(a => {
+        let pulseGlow = a.status === 'Predicting' || a.status === 'Scanning' || a.status === 'Active' ? 'agent-badge' : 'agent-badge idling';
+        let statusColor = a.status === 'Predicting' || a.status === 'Scanning' || a.status === 'Active' ? 'color: var(--color-green)' : 'color: var(--text-muted)';
+
+        let logsHtml = a.logs.map(line => `<div class="terminal-line">${line}</div>`).join('');
+
+        return `
+        <div class="agent-card">
+          <div class="agent-header">
+            <div class="agent-name-wrap">
+              <span class="${pulseGlow}"></span>
+              <span class="agent-name">${a.name}</span>
+            </div>
+            <span class="agent-status-label" style="${statusColor}">${a.status}</span>
+          </div>
+          <div class="agent-focus"><strong>Focus:</strong> ${a.focus}</div>
+          <div class="agent-terminal">
+            ${logsHtml}
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    // Update visual nodes in the Knowledge Graph visualizer view
+    function updateGraphVisual(zoneId) {
+      if (!latestSnapshot || !latestSnapshot.knowledge_graph) return;
+      let graph = latestSnapshot.knowledge_graph[zoneId];
+      if (!graph) return;
+
+      selectedZone = zoneId;
+      document.getElementById('node_cam_val').textContent = graph.camera;
+      document.getElementById('node_stand_val').textContent = `${zoneId} Stand block`;
+      document.getElementById('node_exit_val').textContent = graph.exit;
+      document.getElementById('node_food_val').textContent = graph.food;
+      document.getElementById('node_parking_val').textContent = graph.parking;
+      document.getElementById('node_security_val').textContent = graph.security;
+    }
+
+    // Request operational intelligence match report summary
+    function requestReport() {
+      fetch('/api/generate-report')
+        .then(res => res.json())
+        .then(data => {
+          let box = document.getElementById('reportOutputBox');
+          box.style.display = 'block';
+
+          // Simple client side markdown renderer wrapper
+          let md = data.report;
+          let formatted = md
+            .replace(/# (.*)/g, '<h1>$1</h1>')
+            .replace(/## (.*)/g, '<h2>$1</h2>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\* (.*)/g, '<li>$1</li>')
+            .replace(/\n\n/g, '<br>')
+            .replace(/---/g, '<hr style="border:0; border-top:1px solid var(--border-color-soft); margin: 16px 0;">');
+
+          box.innerHTML = formatted;
+          showToast("Report loaded successfully");
+        })
+        .catch(err => {
+          console.error("Error loading report", err);
+          showToast("Error generating report");
+        });
+    }
+
+    // Trigger scenario simulation toggle click
+    function setSimScenario(scenario) {
+      sendAction('trigger_simulation', { scenario: scenario });
+      showToast(`Loading scenario: ${scenario}`);
+    }
+
+    // Combined Snapshot Dispatcher
+    function renderSnapshot(snap) {
+      latestSnapshot = snap;
+      document.getElementById('bowlUpdated').textContent = `Updated ${new Date(snap.timestamp * 1000).toLocaleTimeString()}`;
+
+      renderBowl(snap.zones);
+      renderInspector(selectedZone);
+      renderRecommendations(snap.recommendations);
+      renderGates(snap.gates);
+      renderMatch(snap.match, snap.weather);
+      renderIncidents(snap.incidents);
+      renderSimulationPanel(snap);
+      renderAgents(snap.agents);
+
+      // Handle Active Routing Strategy Box toggle
+      let routingBox = document.getElementById('routingStatusBox');
+      let routingText = document.getElementById('currentRoutingStrategy');
+      if (snap.active_routing_strategy && snap.active_routing_strategy !== "Standard Routing (Balanced)") {
+        routingBox.style.display = 'flex';
+        routingText.textContent = snap.active_routing_strategy;
+      } else {
+        routingBox.style.display = 'none';
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Bidirectional Socket Connection
+    // ---------------------------------------------------------------------
+    function sendAction(type, data) {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        let msg = Object.assign({ type: type }, data);
+        socket.send(JSON.stringify(msg));
+      }
+    }
+
+    function connectLive() {
+      let badge = document.getElementById('connBadge');
+
+      // Attempt local connection
+      try {
+        socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/live');
+      } catch (e) {
+        console.warn("WebSocket initiation failed, running demo state", e);
+        return;
+      }
+
+      socket.onopen = () => {
+        badge.textContent = 'live';
+        badge.style.color = 'var(--color-green)';
+        badge.style.borderColor = 'var(--color-green)';
+        showToast("ArenaOS Core Connected");
+      };
+
+      socket.onmessage = (evt) => {
+        let snap = JSON.parse(evt.data);
+        renderSnapshot(snap);
+      };
+
+      socket.onclose = () => {
+        badge.textContent = 'disconnected';
+        badge.style.color = 'var(--color-danger)';
+        badge.style.borderColor = 'var(--color-danger)';
+        // Retry connection loop
+        setTimeout(connectLive, 5000);
+      };
+
+      socket.onerror = () => {
+        socket.close();
+      };
+    }
+
+    // Connect on Page Load
+    connectLive();
+  </script>
+</body>
+
+</html>
